@@ -1,0 +1,8 @@
+streamlit>=1.66,<2
+pandas>=2.2
+numpy>=1.26
+openpyxl>=3.1
+xlrd>=2.0          # lecture des anciens fichiers .xls
+reportlab>=4.0     # rapport PDF
+scipy>=1.11        # courbes de densité
+matplotlib>=3.10   # graphiques

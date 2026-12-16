@@ -1,0 +1,21 @@
+Student ID;Élève;Section;Temps moyen min/semaine;MAiProf moyen/semaine;Score;Statut
+EX-001;Amine Exemple;2ème Sciences;19;12;35;À surveiller
+EX-002;Sarra Exemple;3ème Mathématiques;105;17;12;À risque
+EX-003;Youssef Exemple;BAC Économie et Gestion;7;16;62;Engagé
+EX-004;Nour Exemple;1ère année;11;13;5;À risque
+EX-005;Omar Exemple;2ème Sciences;11;17;28;À risque
+EX-006;Yasmine Exemple;3ème Mathématiques;15;7;62;Engagé
+EX-007;Hedi Exemple;BAC Économie et Gestion;7;18;62;Engagé
+EX-008;Ines Exemple;1ère année;50;1;62;Engagé
+EX-009;Karim Exemple;2ème Sciences;109;4;60;À surveiller
+EX-010;Lina Exemple;3ème Mathématiques;69;3;22;À risque
+EX-011;Rami Exemple;BAC Économie et Gestion;104;5;60;À surveiller
+EX-012;Salma Exemple;1ère année;73;20;62;Engagé
+EX-013;Aziz Exemple;2ème Sciences;70;2;12;À risque
+EX-014;Maya Exemple;3ème Mathématiques;26;15;62;Engagé
+EX-015;Fares Exemple;BAC Économie et Gestion;99;10;48;À surveiller
+EX-016;Rania Exemple;1ère année;46;9;55;À surveiller
+EX-017;Walid Exemple;2ème Sciences;99;7;88;Engagé
+EX-018;Eya Exemple;3ème Mathématiques;63;10;60;À surveiller
+EX-019;Slim Exemple;BAC Économie et Gestion;77;2;;Pas encore évalué
+EX-020;Dora Exemple;1ère année;96;10;22;À risque

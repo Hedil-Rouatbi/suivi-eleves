@@ -1,0 +1,121 @@
+﻿Student ID,Élève,Section,Temps moyen min/semaine,Connexions moyennes/semaine,Dernière activité,Score,Statut
+EX-001,Élève Exemple 001,BAC Sciences de l'Informatique,67.0,5.0,30/11/2026,29.0,À risque
+EX-002,Élève Exemple 002,3ème Techniques,24.0,4.0,30/11/2026,15.0,À risque
+EX-003,Élève Exemple 003,BAC Économie et Gestion,203.0,7.0,30/11/2026,77.0,Engagé
+EX-004,Élève Exemple 004,BAC Sciences de l'Informatique,49.0,3.0,30/11/2026,27.0,À risque
+EX-005,Élève Exemple 005,3ème Techniques,131.0,7.0,30/11/2026,69.0,Engagé
+EX-006,Élève Exemple 006,BAC Économie et Gestion,153.0,7.0,30/11/2026,64.0,Engagé
+EX-007,Élève Exemple 007,BAC Sciences de l'Informatique,108.0,7.0,30/11/2026,55.0,À surveiller
+EX-008,Élève Exemple 008,2ème Sciences,85.0,3.0,30/11/2026,39.0,À surveiller
+EX-009,Élève Exemple 009,1ère année,72.0,4.0,30/11/2026,26.0,À risque
+EX-010,Élève Exemple 010,2ème Sciences,94.0,3.0,30/11/2026,35.0,À surveiller
+EX-011,Élève Exemple 011,2ème Sciences,69.0,3.0,30/11/2026,15.0,À risque
+EX-012,Élève Exemple 012,BAC Sciences de l'Informatique,191.0,8.0,30/11/2026,78.0,Engagé
+EX-013,Élève Exemple 013,BAC Sciences de l'Informatique,67.0,3.0,30/11/2026,39.0,À surveiller
+EX-014,Élève Exemple 014,1ère année,75.0,4.0,30/11/2026,36.0,À surveiller
+EX-015,Élève Exemple 015,3ème Mathématiques,0.0,1.0,30/11/2026,6.0,À risque
+EX-016,Élève Exemple 016,BAC Économie et Gestion,131.0,6.0,30/11/2026,62.0,Engagé
+EX-017,Élève Exemple 017,1ère année,9.0,0.0,30/11/2026,-0.0,À risque
+EX-018,Élève Exemple 018,BAC Économie et Gestion,92.0,4.0,30/11/2026,42.0,À surveiller
+EX-019,Élève Exemple 019,1ère année,158.0,6.0,30/11/2026,79.0,Engagé
+EX-020,Élève Exemple 020,3ème Mathématiques,176.0,7.0,30/11/2026,65.0,Engagé
+EX-021,Élève Exemple 021,BAC Économie et Gestion,58.0,3.0,30/11/2026,24.0,À risque
+EX-022,Élève Exemple 022,2ème Sciences,147.0,6.0,30/11/2026,56.0,À surveiller
+EX-023,Élève Exemple 023,3ème Mathématiques,77.0,3.0,30/11/2026,30.0,À surveiller
+EX-024,Élève Exemple 024,2ème Sciences,90.0,4.0,30/11/2026,31.0,À surveiller
+EX-025,Élève Exemple 025,BAC Économie et Gestion,66.0,2.0,30/11/2026,26.0,À risque
+EX-026,Élève Exemple 026,2ème Sciences,120.0,3.0,30/11/2026,38.0,À surveiller
+EX-027,Élève Exemple 027,BAC Sciences de l'Informatique,81.0,3.0,30/11/2026,29.0,À risque
+EX-028,Élève Exemple 028,3ème Mathématiques,133.0,6.0,30/11/2026,50.0,À surveiller
+EX-029,Élève Exemple 029,3ème Mathématiques,126.0,3.0,30/11/2026,47.0,À surveiller
+EX-030,Élève Exemple 030,3ème Techniques,0.0,2.0,30/11/2026,10.0,À risque
+EX-031,Élève Exemple 031,3ème Techniques,149.0,5.0,30/11/2026,61.0,Engagé
+EX-032,Élève Exemple 032,3ème Techniques,37.0,1.0,30/11/2026,17.0,À risque
+EX-033,Élève Exemple 033,3ème Techniques,79.0,4.0,30/11/2026,30.0,À surveiller
+EX-034,Élève Exemple 034,BAC Sciences de l'Informatique,110.0,5.0,30/11/2026,55.0,À surveiller
+EX-035,Élève Exemple 035,BAC Économie et Gestion,165.0,4.0,30/11/2026,53.0,À surveiller
+EX-036,Élève Exemple 036,BAC Économie et Gestion,127.0,5.0,30/11/2026,50.0,À surveiller
+EX-037,Élève Exemple 037,BAC Économie et Gestion,46.0,4.0,30/11/2026,28.0,À risque
+EX-038,Élève Exemple 038,3ème Techniques,58.0,5.0,30/11/2026,37.0,À surveiller
+EX-039,Élève Exemple 039,3ème Mathématiques,244.0,10.0,30/11/2026,100.0,Engagé
+EX-040,Élève Exemple 040,BAC Sciences de l'Informatique,96.0,4.0,30/11/2026,39.0,À surveiller
+EX-041,Élève Exemple 041,3ème Mathématiques,68.0,4.0,30/11/2026,33.0,À surveiller
+EX-042,Élève Exemple 042,2ème Sciences,164.0,6.0,30/11/2026,65.0,Engagé
+EX-043,Élève Exemple 043,BAC Sciences de l'Informatique,102.0,5.0,30/11/2026,46.0,À surveiller
+EX-044,Élève Exemple 044,1ère année,76.0,3.0,30/11/2026,26.0,À risque
+EX-045,Élève Exemple 045,BAC Sciences de l'Informatique,0.0,0.0,30/11/2026,2.0,À risque
+EX-046,Élève Exemple 046,3ème Techniques,59.0,2.0,30/11/2026,24.0,À risque
+EX-047,Élève Exemple 047,1ère année,135.0,5.0,30/11/2026,46.0,À surveiller
+EX-048,Élève Exemple 048,1ère année,134.0,3.0,30/11/2026,33.0,À surveiller
+EX-049,Élève Exemple 049,3ème Mathématiques,35.0,2.0,30/11/2026,22.0,À risque
+EX-050,Élève Exemple 050,1ère année,0.0,0.0,30/11/2026,0.0,À risque
+EX-051,Élève Exemple 051,1ère année,83.0,5.0,30/11/2026,40.0,À surveiller
+EX-052,Élève Exemple 052,3ème Techniques,171.0,6.0,30/11/2026,62.0,Engagé
+EX-053,Élève Exemple 053,BAC Sciences de l'Informatique,122.0,7.0,30/11/2026,58.0,À surveiller
+EX-054,Élève Exemple 054,3ème Mathématiques,68.0,4.0,30/11/2026,31.0,À surveiller
+EX-055,Élève Exemple 055,BAC Économie et Gestion,74.0,4.0,30/11/2026,30.0,À surveiller
+EX-056,Élève Exemple 056,BAC Sciences de l'Informatique,50.0,5.0,30/11/2026,28.0,À risque
+EX-057,Élève Exemple 057,BAC Économie et Gestion,36.0,1.0,30/11/2026,22.0,À risque
+EX-058,Élève Exemple 058,3ème Techniques,98.0,5.0,30/11/2026,43.0,À surveiller
+EX-059,Élève Exemple 059,3ème Mathématiques,43.0,3.0,30/11/2026,34.0,À surveiller
+EX-060,Élève Exemple 060,3ème Techniques,41.0,5.0,30/11/2026,28.0,À risque
+EX-061,Élève Exemple 061,2ème Sciences,147.0,8.0,30/11/2026,62.0,Engagé
+EX-062,Élève Exemple 062,3ème Mathématiques,3.0,0.0,30/11/2026,0.0,À risque
+EX-063,Élève Exemple 063,3ème Mathématiques,116.0,4.0,30/11/2026,48.0,À surveiller
+EX-064,Élève Exemple 064,2ème Sciences,30.0,3.0,30/11/2026,26.0,À risque
+EX-065,Élève Exemple 065,BAC Sciences de l'Informatique,63.0,4.0,30/11/2026,29.0,À risque
+EX-066,Élève Exemple 066,1ère année,128.0,5.0,30/11/2026,45.0,À surveiller
+EX-067,Élève Exemple 067,1ère année,144.0,5.0,30/11/2026,53.0,À surveiller
+EX-068,Élève Exemple 068,2ème Sciences,83.0,4.0,30/11/2026,34.0,À surveiller
+EX-069,Élève Exemple 069,BAC Sciences de l'Informatique,112.0,6.0,30/11/2026,52.0,À surveiller
+EX-070,Élève Exemple 070,BAC Économie et Gestion,28.0,1.0,30/11/2026,6.0,À risque
+EX-071,Élève Exemple 071,BAC Sciences de l'Informatique,111.0,6.0,30/11/2026,49.0,À surveiller
+EX-072,Élève Exemple 072,2ème Sciences,0.0,0.0,30/11/2026,4.0,À risque
+EX-073,Élève Exemple 073,BAC Économie et Gestion,6.0,2.0,30/11/2026,9.0,À risque
+EX-074,Élève Exemple 074,3ème Mathématiques,129.0,3.0,30/11/2026,40.0,À surveiller
+EX-075,Élève Exemple 075,3ème Mathématiques,17.0,1.0,30/11/2026,5.0,À risque
+EX-076,Élève Exemple 076,1ère année,188.0,6.0,30/11/2026,66.0,Engagé
+EX-077,Élève Exemple 077,3ème Techniques,170.0,6.0,30/11/2026,72.0,Engagé
+EX-078,Élève Exemple 078,BAC Économie et Gestion,214.0,8.0,30/11/2026,78.0,Engagé
+EX-079,Élève Exemple 079,3ème Techniques,43.0,1.0,30/11/2026,22.0,À risque
+EX-080,Élève Exemple 080,1ère année,69.0,2.0,30/11/2026,29.0,À risque
+EX-081,Élève Exemple 081,3ème Techniques,130.0,2.0,30/11/2026,32.0,À surveiller
+EX-082,Élève Exemple 082,2ème Sciences,135.0,5.0,30/11/2026,48.0,À surveiller
+EX-083,Élève Exemple 083,BAC Sciences de l'Informatique,110.0,5.0,30/11/2026,48.0,À surveiller
+EX-084,Élève Exemple 084,BAC Sciences de l'Informatique,76.0,4.0,30/11/2026,31.0,À surveiller
+EX-085,Élève Exemple 085,2ème Sciences,222.0,8.0,30/11/2026,86.0,Engagé
+EX-086,Élève Exemple 086,3ème Techniques,154.0,6.0,30/11/2026,52.0,À surveiller
+EX-087,Élève Exemple 087,BAC Sciences de l'Informatique,73.0,3.0,30/11/2026,33.0,À surveiller
+EX-088,Élève Exemple 088,BAC Sciences de l'Informatique,0.0,0.0,30/11/2026,0.0,À risque
+EX-089,Élève Exemple 089,BAC Économie et Gestion,159.0,7.0,30/11/2026,66.0,Engagé
+EX-090,Élève Exemple 090,3ème Techniques,120.0,6.0,30/11/2026,48.0,À surveiller
+EX-091,Élève Exemple 091,1ère année,40.0,1.0,30/11/2026,15.0,À risque
+EX-092,Élève Exemple 092,BAC Économie et Gestion,194.0,6.0,30/11/2026,67.0,Engagé
+EX-093,Élève Exemple 093,3ème Mathématiques,134.0,5.0,30/11/2026,51.0,À surveiller
+EX-094,Élève Exemple 094,1ère année,129.0,5.0,30/11/2026,45.0,À surveiller
+EX-095,Élève Exemple 095,2ème Sciences,105.0,4.0,30/11/2026,51.0,À surveiller
+EX-096,Élève Exemple 096,3ème Techniques,57.0,3.0,30/11/2026,16.0,À risque
+EX-097,Élève Exemple 097,BAC Économie et Gestion,117.0,3.0,30/11/2026,30.0,À surveiller
+EX-098,Élève Exemple 098,3ème Techniques,190.0,7.0,30/11/2026,70.0,Engagé
+EX-099,Élève Exemple 099,3ème Techniques,25.0,0.0,30/11/2026,8.0,À risque
+EX-100,Élève Exemple 100,BAC Sciences de l'Informatique,116.0,5.0,30/11/2026,45.0,À surveiller
+EX-101,Élève Exemple 101,BAC Économie et Gestion,108.0,3.0,30/11/2026,29.0,À risque
+EX-102,Élève Exemple 102,3ème Mathématiques,39.0,2.0,30/11/2026,23.0,À risque
+EX-103,Élève Exemple 103,3ème Techniques,85.0,6.0,30/11/2026,35.0,À surveiller
+EX-104,Élève Exemple 104,3ème Techniques,127.0,5.0,30/11/2026,47.0,À surveiller
+EX-105,Élève Exemple 105,1ère année,75.0,4.0,30/11/2026,24.0,À risque
+EX-106,Élève Exemple 106,1ère année,101.0,5.0,30/11/2026,44.0,À surveiller
+EX-107,Élève Exemple 107,3ème Techniques,91.0,3.0,30/11/2026,34.0,À surveiller
+EX-108,Élève Exemple 108,3ème Mathématiques,217.0,9.0,30/11/2026,89.0,Engagé
+EX-109,Élève Exemple 109,3ème Techniques,190.0,8.0,30/11/2026,75.0,Engagé
+EX-110,Élève Exemple 110,2ème Sciences,110.0,5.0,30/11/2026,45.0,À surveiller
+EX-111,Élève Exemple 111,2ème Sciences,0.0,0.0,30/11/2026,0.0,À risque
+EX-112,Élève Exemple 112,1ère année,190.0,7.0,30/11/2026,76.0,Engagé
+EX-113,Élève Exemple 113,3ème Mathématiques,73.0,0.0,30/11/2026,22.0,À risque
+EX-114,Élève Exemple 114,BAC Économie et Gestion,8.0,1.0,30/11/2026,11.0,À risque
+EX-115,Élève Exemple 115,3ème Mathématiques,88.0,1.0,30/11/2026,37.0,À surveiller
+EX-116,Élève Exemple 116,3ème Mathématiques,141.0,5.0,30/11/2026,51.0,À surveiller
+EX-117,Élève Exemple 117,3ème Techniques,79.0,3.0,30/11/2026,40.0,À surveiller
+EX-118,Élève Exemple 118,BAC Sciences de l'Informatique,114.0,4.0,30/11/2026,44.0,À surveiller
+EX-119,Élève Exemple 119,3ème Mathématiques,29.0,2.0,30/11/2026,20.0,À risque
+EX-120,Élève Exemple 120,3ème Techniques,228.0,8.0,30/11/2026,82.0,Engagé

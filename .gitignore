@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets (mot de passe de l'application)
+.streamlit/secrets.toml
+
+# Données : AUCUN fichier réel d'élèves dans le dépôt
+*.xlsx
+*.xls
+*.csv
+!exemples/exemple_*.csv
+!exemples/hebdo_exemple_*.csv
+donnees/
+data/
+
+# Divers
+.DS_Store
+.idea/
+.vscode/
