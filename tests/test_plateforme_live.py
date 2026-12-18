@@ -16,28 +16,52 @@ def test_niveau_live_seuils_exacts():
     assert P.niveau_live(True, 3, 2) == cfg.LIVE_FORT        # 2/3 exactement -> fort
     assert P.niveau_live(True, 3, 1) == cfg.LIVE_MOYEN       # 1/3 exactement -> moyen
     assert P.niveau_live(True, 7, 2) == cfg.LIVE_FAIBLE      # 2/7 < 1/3
+    assert P.niveau_live(True, 4, 1) == cfg.LIVE_FAIBLE      # 1/4 : au moins 1 live, < 1/3
+    assert P.niveau_live(True, 3, 0) == cfg.LIVE_ZERO        # séances mais 0 présence : aucun live suivi
     assert P.niveau_live(True, 0, 0) == cfg.LIVE_AUCUN       # aucune séance : pas de live
     assert P.niveau_live(False, np.nan, np.nan) == cfg.LIVE_INCONNU
     assert P.niveau_live(True, 3, np.nan) == cfg.LIVE_INCONNU  # valeur vide : jamais une absence
+    assert P.niveau_live(True, np.nan, 0) == cfg.LIVE_INCONNU
+
+
+def test_niveau_txt_cases_live():
+    assert P.niveau_txt("0/3") == cfg.LIVE_ZERO
+    assert P.niveau_txt("1/4") == cfg.LIVE_FAIBLE
+    assert P.niveau_txt("2/3") == cfg.LIVE_FORT
+    assert P.niveau_txt("pas de live") is None and P.niveau_txt("?") is None and P.niveau_txt(np.nan) is None
+    assert P.nom_niveau_live(cfg.LIVE_FAIBLE) == "Live faible"
+    assert P.nom_niveau_live(cfg.LIVE_ZERO) == "Aucun live suivi"
 
 
 def test_profil_et_priorites():
-    assert P.profil(cfg.RISQUE, cfg.LIVE_FAIBLE, 0)[1] == "P1"
-    assert P.profil(cfg.RISQUE, cfg.LIVE_FAIBLE, 2)[1] == "P2"        # regarde des replays
+    assert P.profil(cfg.RISQUE, cfg.LIVE_ZERO, 0)[1] == "P1"
+    assert P.profil(cfg.RISQUE, cfg.LIVE_ZERO, 0)[0] == "Décrochage double"
+    assert P.profil(cfg.RISQUE, cfg.LIVE_ZERO, 2)[1] == "P2"          # regarde des replays
+    assert P.profil(cfg.RISQUE, cfg.LIVE_ZERO, np.nan)[1] == "P1"     # replays inconnus : pas d'abaissement
+    assert P.profil(cfg.RISQUE, cfg.LIVE_FAIBLE)[1] == "P2"
+    assert P.profil(cfg.RISQUE, cfg.LIVE_FAIBLE, 2) == cfg.PROFILS_CROISES[(cfg.RISQUE, cfg.LIVE_FAIBLE)]
+    assert P.profil(cfg.SURVEILLER, cfg.LIVE_ZERO)[1] == "P2"
+    assert P.profil(cfg.SURVEILLER, cfg.LIVE_FAIBLE)[1] == "P3"
+    assert P.profil(cfg.ENGAGE, cfg.LIVE_ZERO)[1] == ""
     assert P.profil(cfg.RISQUE, cfg.LIVE_FORT)[0] == "Live oui, plateforme non"
     assert P.profil(cfg.ENGAGE, cfg.LIVE_FAIBLE)[1] == ""
     assert P.profil(cfg.RISQUE, cfg.LIVE_AUCUN) == cfg.PROFIL_SANS_LIVE
 
 
+def _v(x):
+    return "" if x is None else str(x)       # None -> cellule vide
+
+
 def _semaine(d, eleves):
-    """eleves : liste de (id, section, statut, score, séances, présences, replays)."""
+    """eleves : liste de (id, section, statut, score, séances, présences, replays) ; None = cellule vide."""
     e = pd.DataFrame({"Student ID": [x[0] for x in eleves], "Élève": [f"Fictif {x[0]}" for x in eleves],
                       "Section": [x[1] for x in eleves], "Score": [str(x[3]) for x in eleves],
                       "Statut": [x[2] for x in eleves]})
     lv = pd.DataFrame({"Student ID": [x[0] for x in eleves], "Élève": [f"Fictif {x[0]}" for x in eleves],
-                       "Section": [x[1] for x in eleves], "Séances passées": [str(x[4]) for x in eleves],
-                       "Présences": [str(x[5]) for x in eleves],
-                       "Absences": [str(x[4] - x[5]) for x in eleves], "Vues replay": [str(x[6]) for x in eleves]})
+                       "Section": [x[1] for x in eleves], "Séances passées": [_v(x[4]) for x in eleves],
+                       "Présences": [_v(x[5]) for x in eleves],
+                       "Absences": [_v(None if None in (x[4], x[5]) else x[4] - x[5]) for x in eleves],
+                       "Vues replay": [_v(x[6]) for x in eleves]})
     fe = {"nom": f"fiches-eleves-{d}.csv", "df": e, "mapping": detecter_colonnes(e, cfg.CHAMPS_ENGAGEMENT),
           "date": date.fromisoformat(d)}
     fl = {"nom": f"eleves-seances-live-{d}.csv", "df": lv, "mapping": detecter_colonnes(lv, cfg.CHAMPS_LIVES),
@@ -112,10 +136,37 @@ def test_indicateurs_semaine_1(pl):
     assert t["taux_presence"] == pytest.approx(6 / 13)
     assert t["pct_venus"] == pytest.approx(2 / 4)
     assert t[f"live_{cfg.LIVE_AUCUN}"] == 1
-    assert t["n_double"] == 2                     # A1 et A5 : à risque + live faible
+    assert t["n_double"] == 2                     # A1 et A5 : à risque + aucun live suivi (0/3, 0/4)
+    assert t["n_zero"] == 2
     m = P.matrice(pl, pl.semaines[0])
     assert m.values.sum() == 5
-    assert m.at[cfg.RISQUE, cfg.LIVE_FAIBLE] == 2 and m.at[cfg.RISQUE, cfg.LIVE_FORT] == 1
+    assert list(m.columns) == cfg.NIVEAUX_LIVE      # 5 colonnes (pas de « Live introuvable » ici)
+    assert m.at[cfg.RISQUE, cfg.LIVE_ZERO] == 2 and m.at[cfg.RISQUE, cfg.LIVE_FAIBLE] == 0
+    assert m.at[cfg.RISQUE, cfg.LIVE_FORT] == 1
+
+
+def test_faible_seulement_avec_au_moins_un_live():
+    """« Live faible » ne contient que des élèves venus au moins une fois ; vide = live introuvable."""
+    s = [("B1", "BAC Techniques", "À risque", 10, 4, 1, 0),        # 1/4 -> faible
+         ("B2", "BAC Techniques", "À risque", 10, 4, 0, 0),        # 0/4 -> aucun live suivi
+         ("B3", "BAC Techniques", "À surveiller", 40, 3, 0, 1),    # 0/3 -> aucun live suivi
+         ("B4", "BAC Techniques", "Engagé", 80, 3, None, 0),       # présences vides -> introuvable
+         ("B5", "BAC Techniques", "Engagé", 80, 0, 0, 0)]          # 0 séance -> pas de live
+    e, lv = _semaine("2026-12-14", s)
+    paires, ctrl = P.apparier([e], [lv])
+    pl1 = P.analyser_semaines(paires, controle=ctrl)
+    el = pl1.eleves.set_index("id")
+    assert el.at["B1", "niveau_live"] == cfg.LIVE_FAIBLE and el.at["B1", "presences"] > 0
+    assert el.at["B2", "niveau_live"] == cfg.LIVE_ZERO and el.at["B3", "niveau_live"] == cfg.LIVE_ZERO
+    assert el.at["B4", "niveau_live"] == cfg.LIVE_INCONNU
+    assert el.at["B5", "niveau_live"] == cfg.LIVE_AUCUN
+    assert (pl1.eleves.loc[pl1.eleves["niveau_live"] == cfg.LIVE_FAIBLE, "presences"] > 0).all()
+    t = P.total(pl1).iloc[0]
+    assert t["n_double"] == 1 and t["n_zero"] == 2
+    assert t["avec_live"] == 3 and t["pct_venus"] == pytest.approx(1 / 3)
+    m = P.matrice(pl1, pl1.semaines[0])
+    assert m.values.sum() == t["evalues"] == 5
+    assert m.at[cfg.SURVEILLER, cfg.LIVE_ZERO] == 1 and m.at[cfg.ENGAGE, cfg.LIVE_INCONNU] == 1
 
 
 def test_liste_eleves_historique(pl):
@@ -155,7 +206,7 @@ def test_eleves_case_egal_matrice(pl, niveau):
 
 def test_eleves_case_contenu_et_tri(pl):
     s1 = pl.semaines[0]
-    d = P.eleves_case(pl, s1, cfg.RISQUE, cfg.LIVE_FAIBLE)
+    d = P.eleves_case(pl, s1, cfg.RISQUE, cfg.LIVE_ZERO)
     assert list(d["Identifiant"]) == ["A1", "A5"]          # A1 P1 avant A5 P2 (replays)
     assert list(d["Priorité"]) == ["P1", "P2"]
     assert list(d["Live semaine"]) == ["0/3", "0/4"]
@@ -163,9 +214,11 @@ def test_eleves_case_contenu_et_tri(pl):
     sans = P.eleves_case(pl, s1, cfg.SURVEILLER, cfg.LIVE_AUCUN)
     assert list(sans["Live semaine"]) == ["pas de live"]
     # l'ordre des cases met les priorités d'abord et toutes les cases sont couvertes
-    assert P.ORDRE_CASES[0] == (cfg.RISQUE, cfg.LIVE_FAIBLE)
-    assert len(set(P.ORDRE_CASES)) == len(cfg.STATUTS) * len(cfg.NIVEAUX_LIVE_TOUS)
+    assert P.ORDRE_CASES[:3] == [(cfg.RISQUE, cfg.LIVE_ZERO), (cfg.SURVEILLER, cfg.LIVE_ZERO),
+                                 (cfg.RISQUE, cfg.LIVE_FAIBLE)]
+    assert len(set(P.ORDRE_CASES)) == len(P.ORDRE_CASES) == len(cfg.STATUTS) * len(cfg.NIVEAUX_LIVE_TOUS)
     assert P.libelle_case(cfg.RISQUE, cfg.LIVE_FAIBLE) == "À risque × live faible"
+    assert P.libelle_case(cfg.RISQUE, cfg.LIVE_ZERO) == "À risque × aucun live suivi"
 
 
 def test_exports_case(pl):
@@ -174,12 +227,15 @@ def test_exports_case(pl):
     from openpyxl import load_workbook
 
     lun = pl.semaines[-1]
-    d = P.eleves_case(pl, lun, cfg.RISQUE, cfg.LIVE_FAIBLE)
-    x = excel_case(d, "À risque × live faible : 2 élèves")
+    d = P.eleves_case(pl, lun, cfg.RISQUE, cfg.LIVE_ZERO)
+    assert len(d) == 2
+    x = excel_case(d, "À risque × aucun live suivi : 2 élèves")
     assert x[:2] == b"PK"
     ws = load_workbook(io.BytesIO(x)).active
     assert ws.auto_filter.ref and ws.freeze_panes == "A5"
-    assert pdf_case(d, pl, lun, "À risque × live faible")[:4] == b"%PDF"
+    ws_live = [c for c in ws[5] if ws.cell(row=4, column=c.column).value == "Live semaine"][0]
+    assert ws_live.value == "0/3" and ws_live.font.color.rgb.endswith("FFFFFF")   # 0/x : texte blanc
+    assert pdf_case(d, pl, lun, "À risque × aucun live suivi")[:4] == b"%PDF"
     assert generer_pdf(pl, "% engagés", "% venus au moins une fois", lun, "BAC")[:4] == b"%PDF"
     wb = load_workbook(io.BytesIO(generer_excel(pl, "Score moyen /100", "% venus au moins une fois")))
     assert "Détail par case" in wb.sheetnames

@@ -6,7 +6,8 @@ Pour chaque semaine :
 2. Chaque élève du fichier engagement est retrouvé dans le fichier live (même méthode que
    l'analyse Live × engagement : identifiant, sinon nom + section validé).
 3. Statut plateforme : colonne « Statut ». Présence live : présences / séances passées de la semaine.
-   - Fort  : au moins 2/3 des lives · Moyen : entre 1/3 et 2/3 · Faible : moins de 1/3
+   - Fort  : au moins 2/3 des lives · Moyen : entre 1/3 et 2/3 · Faible : au moins 1 live, moins de 1/3
+   - Aucun live suivi : au moins 1 séance passée et 0 présence
    - Pas de live : 0 séance passée (l'élève n'est compté ni présent ni absent)
    - Live introuvable : élève absent du fichier live (jamais compté comme absent)
 4. Profil croisé (statut × présence live), priorité et action : voir config.PROFILS_CROISES.
@@ -31,20 +32,42 @@ from core.suivi import analyser, cle_tri, live_disponible
 
 
 def niveau_live(trouve: bool, seances, presences) -> str:
-    """Comparaison exacte en fractions : 2 présences sur 3 = 2/3 -> Fort ; 1 sur 3 -> Moyen."""
+    """Comparaison exacte en fractions : 2 présences sur 3 = 2/3 -> Fort ; 1 sur 3 -> Moyen.
+
+    0 présence sur au moins 1 séance -> Aucun live suivi ; Faible implique donc au moins 1 présence.
+    Une valeur vide n'est jamais un 0 : elle donne « Live introuvable ».
+    """
     if not trouve or pd.isna(seances) or pd.isna(presences):
         return cfg.LIVE_INCONNU
     if seances <= 0:
         return cfg.LIVE_AUCUN
+    if presences <= 0:
+        return cfg.LIVE_ZERO
     r = Fraction(int(presences), int(seances))
     if r >= cfg.SEUIL_POSITIF:
         return cfg.LIVE_FORT
     return cfg.LIVE_FAIBLE if r < cfg.SEUIL_RISQUE_NEGATIF else cfg.LIVE_MOYEN
 
 
+def niveau_txt(txt) -> str | None:
+    """Niveau live d'un texte « présences/séances » (« 0/3 » -> Aucun live suivi) ; None sinon."""
+    if not isinstance(txt, str) or "/" not in txt:
+        return None
+    try:
+        p, s = (int(x) for x in txt.split("/"))
+    except ValueError:
+        return None
+    return niveau_live(True, s, p) if s > 0 else None
+
+
+def nom_niveau_live(niv: str) -> str:
+    """Nom de colonne : « Live fort », « Live faible », « Aucun live suivi », « Pas de live »."""
+    return f"Live {niv.lower()}" if niv in (cfg.LIVE_FORT, cfg.LIVE_MOYEN, cfg.LIVE_FAIBLE) else niv
+
+
 def profil(statut: str, niv: str, replays=None) -> tuple[str, str, str]:
     """(libellé du profil, priorité P1/P2/P3 ou "", action suggérée)."""
-    if statut == cfg.RISQUE and niv == cfg.LIVE_FAIBLE and pd.notna(replays) and replays > 0:
+    if statut == cfg.RISQUE and niv == cfg.LIVE_ZERO and pd.notna(replays) and replays > 0:
         return (cfg.PROFILS_CROISES[(statut, niv)][0], *cfg.DOUBLE_AVEC_REPLAY)
     if statut not in cfg.STATUTS:
         return ("Non évalué", "", "")
@@ -292,7 +315,7 @@ def indicateurs(g: pd.DataFrame) -> dict:
     ev = g[g["statut"].isin(cfg.STATUTS)]
     n = {s: int((ev["statut"] == s).sum()) for s in cfg.STATUTS}
     base = len(ev)
-    avec_live = ev[ev["niveau_live"].isin([cfg.LIVE_FORT, cfg.LIVE_MOYEN, cfg.LIVE_FAIBLE])]
+    avec_live = ev[ev["niveau_live"].isin(cfg.NIVEAUX_AVEC_LIVE)]
     seances = avec_live["seances_passees"].sum()
     pres = avec_live["presences"].sum()
     nl = {v: int((ev["niveau_live"] == v).sum()) for v in cfg.NIVEAUX_LIVE_TOUS}
@@ -307,18 +330,19 @@ def indicateurs(g: pd.DataFrame) -> dict:
         "pct_venus": (avec_live["presences"] > 0).mean() if len(avec_live) else np.nan,  # venus au moins 1 fois
         "replays": float(avec_live["replays"].sum()) if avec_live["replays"].notna().any() else np.nan,
         **{f"live_{v}": c for v, c in nl.items()},
-        "n_double": int(((ev["statut"] == cfg.RISQUE) & (ev["niveau_live"] == cfg.LIVE_FAIBLE)).sum()),
+        "n_double": int(((ev["statut"] == cfg.RISQUE) & (ev["niveau_live"] == cfg.LIVE_ZERO)).sum()),
+        "n_zero": int((ev["niveau_live"] == cfg.LIVE_ZERO).sum()),
         "pct_coherents": coherence(ev),
         "correlation": correlation(avec_live),
     }
 
 
 _RANG_STATUT = {cfg.RISQUE: 0, cfg.SURVEILLER: 1, cfg.ENGAGE: 2}
-_RANG_LIVE = {cfg.LIVE_FAIBLE: 0, cfg.LIVE_MOYEN: 1, cfg.LIVE_FORT: 2}
+_RANG_LIVE = {cfg.LIVE_ZERO: 0, cfg.LIVE_FAIBLE: 0, cfg.LIVE_MOYEN: 1, cfg.LIVE_FORT: 2}
 
 
 def coherence(ev: pd.DataFrame) -> float:
-    """Part des élèves « sur la diagonale » : à risque/faible, à surveiller/moyen, engagé/fort."""
+    """Part des élèves « sur la diagonale » : à risque/faible ou aucun live, à surveiller/moyen, engagé/fort."""
     m = ev[ev["niveau_live"].isin(list(_RANG_LIVE))]
     if m.empty:
         return np.nan
@@ -517,9 +541,11 @@ def liste_eleves(pl: PlateformeLive, lun=None) -> pd.DataFrame:
 
 # Ordre d'affichage des cases (annexe du PDF, Excel, application) : priorités d'abord.
 ORDRE_CASES = [
-    (cfg.RISQUE, cfg.LIVE_FAIBLE), (cfg.SURVEILLER, cfg.LIVE_FAIBLE), (cfg.RISQUE, cfg.LIVE_MOYEN),
+    (cfg.RISQUE, cfg.LIVE_ZERO), (cfg.SURVEILLER, cfg.LIVE_ZERO), (cfg.RISQUE, cfg.LIVE_FAIBLE),
+    (cfg.SURVEILLER, cfg.LIVE_FAIBLE), (cfg.RISQUE, cfg.LIVE_MOYEN),
     (cfg.RISQUE, cfg.LIVE_FORT), (cfg.SURVEILLER, cfg.LIVE_FORT), (cfg.SURVEILLER, cfg.LIVE_MOYEN),
     (cfg.ENGAGE, cfg.LIVE_FORT), (cfg.ENGAGE, cfg.LIVE_MOYEN), (cfg.ENGAGE, cfg.LIVE_FAIBLE),
+    (cfg.ENGAGE, cfg.LIVE_ZERO),
     (cfg.RISQUE, cfg.LIVE_AUCUN), (cfg.SURVEILLER, cfg.LIVE_AUCUN), (cfg.ENGAGE, cfg.LIVE_AUCUN),
     (cfg.RISQUE, cfg.LIVE_INCONNU), (cfg.SURVEILLER, cfg.LIVE_INCONNU), (cfg.ENGAGE, cfg.LIVE_INCONNU),
 ]
@@ -529,8 +555,8 @@ COLONNES_CASE = ["Priorité", "Élève", "Identifiant", "Niveau", "Section", "Sc
 
 
 def libelle_case(statut: str, niv: str) -> str:
-    """« À risque × live faible », « Engagé × pas de live », « À surveiller × live introuvable »."""
-    return f"{statut} × " + (f"live {niv.lower()}" if niv in cfg.NIVEAUX_LIVE[:3] else niv.lower())
+    """« À risque × live faible », « À risque × aucun live suivi », « Engagé × pas de live »."""
+    return f"{statut} × " + nom_niveau_live(niv).lower()
 
 
 def profil_case(statut: str, niv: str) -> tuple[str, str, str]:
@@ -574,7 +600,7 @@ def cases(mat: pd.DataFrame) -> list[tuple[str, str, int]]:
             if s in mat.index and n in mat.columns and int(mat.at[s, n]) > 0]
 
 
-__all__ = ["niveau_live", "profil", "date_fichier", "periode_dans_nom", "apparier", "fichiers_live_identiques",
+__all__ = ["niveau_live", "niveau_txt", "nom_niveau_live", "profil", "date_fichier", "periode_dans_nom", "apparier", "fichiers_live_identiques",
            "semble_cumule", "analyser_semaines", "matrice", "series", "total",
            "tableau_semaines", "liste_eleves", "lecture_correlation", "MESURES_PLATEFORME", "MESURES_LIVE",
            "ORDRE_CASES", "COLONNES_CASE", "libelle_case", "profil_case", "eleves_case", "cases"]

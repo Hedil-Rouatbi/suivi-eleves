@@ -84,15 +84,17 @@ Essai : `exemples/hebdo_exemple_*.csv` (3 semaines fictives).
 2. Le fichier live est lu comme **celui de la semaine** (export filtré sur la semaine), pas comme un cumul.
 3. Pour chaque élève et chaque semaine :
    - **Statut plateforme** : colonne « Statut » ;
-   - **Présence live** : présences / séances passées → **Fort** (≥ 2/3), **Moyen** (1/3 à 2/3), **Faible** (< 1/3) ;
-     **Pas de live** si 0 séance (ni présent ni absent) ; **Live introuvable** si l'élève n'est pas dans le fichier live ;
+   - **Présence live** : présences / séances passées → **Fort** (≥ 2/3), **Moyen** (1/3 à 2/3),
+     **Faible** (au moins 1 live suivi, < 1/3), **Aucun live suivi** (au moins 1 séance, 0 présence) ;
+     **Pas de live** si 0 séance (ni présent ni absent) ; **Live introuvable** si l'élève n'est pas dans le fichier live
+     ou si la valeur est vide (une valeur vide n'est jamais un 0) ;
    - **Profil croisé**, **priorité** et **action** :
 
-| Statut \ Live | Fort | Moyen | Faible |
-|---|---|---|---|
-| Engagé | Engagé partout | Engagé, live irrégulier | Autonome, peu de live |
-| À surveiller | Live solide, plateforme moyenne (P3) | Moyen partout (P3) | S'éloigne des deux (P2) |
-| À risque | Live oui, plateforme non (P3) | Fragile partout (P2) | Décrochage double (P1 ; P2 s'il regarde des replays) |
+| Statut \ Live | Fort | Moyen | Faible | Aucun live suivi |
+|---|---|---|---|---|
+| Engagé | Engagé partout | Engagé, live irrégulier | Autonome, peu de live | Autonome, jamais en live |
+| À surveiller | Live solide, plateforme moyenne (P3) | Moyen partout (P3) | Peu de live (P3) | S'éloigne des deux (P2) |
+| À risque | Live oui, plateforme non (P3) | Fragile partout (P2) | Fragile, vient rarement (P2) | Décrochage double (P1 ; P2 s'il regarde des replays) |
 
 Libellés, priorités et actions : `PROFILS_CROISES` dans `core/config.py`.
 

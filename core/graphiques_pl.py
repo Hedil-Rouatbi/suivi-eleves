@@ -86,7 +86,7 @@ def matrice(mat: pd.DataFrame, titre: str):
     m = mat.reindex(STATUTS_HAUT_BAS)
     cols = list(m.columns)
     part = m.div(m.sum(axis=1).replace(0, np.nan), axis=0)
-    fig, ax = plt.subplots(figsize=(1.9 * len(cols) + 2.6, 3.5))
+    fig, ax = plt.subplots(figsize=(2.15 * len(cols) + 2.6, 3.6))
     ax.set_xlim(0, len(cols))
     ax.set_ylim(0, len(m))
     ax.invert_yaxis()
@@ -95,19 +95,18 @@ def matrice(mat: pd.DataFrame, titre: str):
             n = int(m.at[st, c])
             v = part.at[st, c]
             fond = _melange(cfg.COULEURS_LIVE[cfg.LIVE_FORT], 1 - 0.75 * (0 if pd.isna(v) else v)) \
-                if c in cfg.NIVEAUX_LIVE[:3] else "#F2F2F0"
+                if c in cfg.NIVEAUX_AVEC_LIVE else "#F2F2F0"
             ax.add_patch(plt.Rectangle((j + 0.03, i + 0.04), 0.94, 0.92, color=fond, lw=0))
-            fonce = c in cfg.NIVEAUX_LIVE[:3] and not pd.isna(v) and v > 0.55
+            fonce = c in cfg.NIVEAUX_AVEC_LIVE and not pd.isna(v) and v > 0.55
             coul = "white" if fonce else TEXTE
             ax.text(j + 0.5, i + 0.42, f"{n}", ha="center", va="center", fontsize=15, fontweight="bold", color=coul)
             ax.text(j + 0.5, i + 0.74, f"{_p(v)} des {st.lower()}" if st != cfg.ENGAGE else f"{_p(v)} des engagés",
                     ha="center", va="center", fontsize=7.2, color=coul)
-            if c in cfg.NIVEAUX_LIVE[:3]:
+            if c in cfg.NIVEAUX_AVEC_LIVE:
                 ax.text(j + 0.5, i + 0.16, cfg.PROFILS_CROISES[(st, c)][0], ha="center", va="center", fontsize=7,
                         color=coul, style="italic")
     ax.set_xticks([j + 0.5 for j in range(len(cols))])
-    ax.set_xticklabels([f"Live {c.lower()}\n({cfg.SEUILS_LIVE_TXT[c]})" if c in cfg.NIVEAUX_LIVE[:3] else
-                        f"{c}\n({cfg.SEUILS_LIVE_TXT[c]})" for c in cols], fontsize=8)
+    ax.set_xticklabels([f"{pl_.nom_niveau_live(c)}\n({cfg.SEUILS_LIVE_TXT[c]})" for c in cols], fontsize=8)
     ax.xaxis.tick_top()
     ax.set_yticks([i + 0.5 for i in range(len(m))])
     ax.set_yticklabels([f"{s}\n{int(m.loc[s].sum())} élèves" for s in m.index], fontsize=8.5, fontweight="bold")
@@ -204,7 +203,7 @@ def presence_par_statut(pl, niveau: str | None = None):
     el = pl.eleves
     if niveau:
         el = el[el["niveau"] == niveau]
-    el = el[el["niveau_live"].isin(cfg.NIVEAUX_LIVE[:3])]
+    el = el[el["niveau_live"].isin(cfg.NIVEAUX_AVEC_LIVE)]
     if el.empty:
         return None
     t = el.groupby(["lundi", "statut"])[["presences", "seances_passees"]].sum()
@@ -241,7 +240,7 @@ def presence_par_statut(pl, niveau: str | None = None):
 
 
 def nuage(pl, lun, niveau: str | None = None):
-    el = pl.eleves[(pl.eleves["lundi"] == lun) & pl.eleves["niveau_live"].isin(cfg.NIVEAUX_LIVE[:3])]
+    el = pl.eleves[(pl.eleves["lundi"] == lun) & pl.eleves["niveau_live"].isin(cfg.NIVEAUX_AVEC_LIVE)]
     if niveau:
         el = el[el["niveau"] == niveau]
     el = el[el["statut"].isin(cfg.STATUTS)].dropna(subset=["score", "taux_presence"])
@@ -287,12 +286,12 @@ def repartition(pl, lun, niveau: str | None = None):
     gauche = np.zeros(len(m))
     for c in part.columns:
         v = part[c].values
-        ax.barh(range(len(m)), v, left=gauche, color=cfg.COULEURS_LIVE[c], label=c, height=0.6,
+        ax.barh(range(len(m)), v, left=gauche, color=cfg.COULEURS_LIVE[c], label=pl_.nom_niveau_live(c), height=0.6,
                 edgecolor="white", lw=1)
         for i, val in enumerate(v):
             if val >= 0.07:
                 ax.text(gauche[i] + val / 2, i, f"{val * 100:.0f} %", ha="center", va="center", fontsize=8,
-                        color="white" if c in (cfg.LIVE_FORT, cfg.LIVE_MOYEN) else TEXTE)
+                        color="white" if c in (cfg.LIVE_FORT, cfg.LIVE_MOYEN, cfg.LIVE_ZERO) else TEXTE)
         gauche += v
     ax.set_yticks(range(len(m)))
     ax.set_yticklabels([f"{s} ({int(m.loc[s].sum())})" for s in m.index], fontsize=8.5)

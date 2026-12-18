@@ -192,10 +192,11 @@ kpi(k[1], "Taux de présence live", "—" if pd.isna(cur["taux_presence"]) else 
 kpi(k[2], "Venus au moins une fois", "—" if pd.isna(cur["pct_venus"]) else f"{cur['pct_venus'] * 100:.0f} %",
     f"{int(cur['avec_live'])} élèves avec des lives · {delta('pct_venus')}", cfg.COULEUR_LIVE)
 kpi(k[3], "Décrochage double", f"{int(cur['n_double'])}",
-    f"à risque ET live < 1/3 · {delta('n_double', 1, '')}", cfg.COULEURS_PRIO_CROISEE["P1"])
+    f"à risque ET aucun live suivi · {delta('n_double', 1, '')}", cfg.COULEURS_PRIO_CROISEE["P1"])
 r = cur["correlation"]
 st.caption(f"Lien score plateforme ↔ présence live cette semaine : "
            f"**{'—' if pd.isna(r) else f'{r:.2f}'.replace('.', ',')}** ({P.lecture_correlation(r)}).  "
+           f"Élèves « Aucun live suivi » (0 présence sur leurs séances) : {int(cur['n_zero'])}.  "
            f"Élèves « Pas de live » (aucune séance cette semaine) : {int(cur[f'live_{cfg.LIVE_AUCUN}'])} — ils ne "
            "comptent ni comme présents ni comme absents.")
 
@@ -255,17 +256,17 @@ def choisir_case(case):
 
 
 def couleur_live_ecran(v) -> str:
-    if isinstance(v, str) and "/" in v:
-        p_, s_ = (int(x) for x in v.split("/"))
-        if s_ > 0:
-            niv = cfg.LIVE_FORT if 3 * p_ >= 2 * s_ else (cfg.LIVE_FAIBLE if 3 * p_ < s_ else cfg.LIVE_MOYEN)
-            return f"background-color:{COULEURS_CASE_LIVE[niv]}"
-    return "background-color:#F2F2F0;color:#5B6573"
+    """« 2/3 » -> fond de son niveau ; « 0/3 » -> brun foncé, texte blanc ; « pas de live », « ? » -> gris."""
+    niv = P.niveau_txt(v)
+    if niv is None:
+        return "background-color:#F2F2F0;color:#5B6573"
+    return f"background-color:{COULEURS_CASE_LIVE[niv]}" + (";color:#FFFFFF" if niv == cfg.LIVE_ZERO else "")
 
 
 with t_mat:
     st.caption("Lignes : statut plateforme. Colonnes : présence aux lives de la semaine "
-               "(fort ≥ 2/3, moyen 1/3 à 2/3, faible < 1/3). Chaque case : nombre d'élèves et part du statut.")
+               "(fort ≥ 2/3, moyen 1/3 à 2/3, faible : au moins 1 live mais < 1/3, aucun live suivi : 0 présence "
+               "sur ses séances). Chaque case : nombre d'élèves et part du statut.")
     mat = P.matrice(pl, lun, niveau)
     g1, g2 = st.columns(2, gap="medium")
     montrer_large(g1, G.repartition_semaines(pl, niveau))
@@ -274,13 +275,13 @@ with t_mat:
 
     st.subheader("Voir les élèves d'une case")
     st.caption("Cliquez sur un chiffre pour afficher la liste des élèves de cette case.")
-    st.session_state.setdefault("pl_case", (cfg.RISQUE, cfg.LIVE_FAIBLE))
+    st.session_state.setdefault("pl_case", (cfg.RISQUE, cfg.LIVE_ZERO))
     case = st.session_state["pl_case"]
     cols_grille = list(mat.columns)
     largeurs = [1.1] + [1] * len(cols_grille)
     entete = st.columns(largeurs)
     for c, niv in zip(entete[1:], cols_grille):
-        nom = f"Live {niv.lower()}" if niv in cfg.NIVEAUX_LIVE[:3] else niv
+        nom = P.nom_niveau_live(niv)
         c.markdown(f"**{nom}**  \n:gray[{cfg.SEUILS_LIVE_TXT[niv]}]")
     for statut in G.STATUTS_HAUT_BAS:
         ligne = st.columns(largeurs, vertical_alignment="center")
@@ -391,18 +392,17 @@ with t_el:
         liste = liste[liste["Niveau"] == niveau]
     if statut_choix != "Tous":
         liste = liste[liste["Statut plateforme"] == statut_choix]
-        cartes = [cfg.PROFILS_CROISES[(statut_choix, n)] for n in cfg.NIVEAUX_LIVE[:3]]
-        cartes = [(lib, pr, act, n) for (lib, pr, act), n in zip(cartes, cfg.NIVEAUX_LIVE[:3])]
-        cols = st.columns(3)
+        cartes = [(*cfg.PROFILS_CROISES[(statut_choix, n)], n) for n in cfg.NIVEAUX_AVEC_LIVE]
+        cols = st.columns(len(cartes))
         for col, (lib, pr, act, n) in zip(cols, cartes):
             nb = int((liste["Profil"] == lib).sum())
             coul = cfg.COULEURS_PRIO_CROISEE.get(pr, "#1F3A5F")
-            if statut_choix == cfg.RISQUE and n == cfg.LIVE_FAIBLE:
+            if statut_choix == cfg.RISQUE and n == cfg.LIVE_ZERO:
                 pr_txt = f"{pr} (P2 s'il regarde des replays)"
             else:
                 pr_txt = pr
             col.markdown(
-                f'<div class="kpi" style="--c:{coul}"><div class="l">Live {n.lower()} '
+                f'<div class="kpi" style="--c:{coul}"><div class="l">{P.nom_niveau_live(n)} '
                 f'({cfg.SEUILS_LIVE_TXT[n]}){" · " + pr_txt if pr else ""}</div><div class="v">{nb}</div>'
                 f'<div class="s"><b>{lib}</b> — {act}</div></div>', unsafe_allow_html=True)
         autres = len(liste) - sum(int((liste["Profil"] == c[0]).sum()) for c in cartes)
@@ -430,22 +430,14 @@ with t_el:
         if col.name == "Statut plateforme":
             return [f"background-color:{_clair(cfg.COULEUR_STATUT[v])}" if v in cfg.COULEUR_STATUT else "" for v in col]
         if col.name in cols_live:
-            out = []
-            for v in col:
-                if isinstance(v, str) and "/" in v:
-                    p, s = (int(x) for x in v.split("/"))
-                    niv = cfg.LIVE_FORT if 3 * p >= 2 * s else (cfg.LIVE_FAIBLE if 3 * p < s else cfg.LIVE_MOYEN)
-                    out.append(f"background-color:{COULEURS_CASE_LIVE[niv]}")
-                else:
-                    out.append("background-color:#F2F2F0;color:#5B6573")
-            return out
+            return [couleur_live_ecran(v) for v in col]
         if col.name == "Tendance live":
             return ["color:#A61B1B;font-weight:700" if v == "En baisse" else
                     ("color:#1E6B34;font-weight:700" if v == "En hausse" else "") for v in col]
         return [""] * len(col)
 
     st.caption(f"{len(liste)} élève(s). Cases « Live » : présences / séances de la semaine — foncé ≥ 2/3, "
-               "moyen 1/3 à 2/3, clair < 1/3, gris : pas de live.")
+               "moyen 1/3 à 2/3, clair : au moins 1 live mais < 1/3, brun : 0 live suivi, gris : pas de live.")
     cols_score = [c for c in liste.columns if c.startswith("Score ")]
     sty = liste.style.apply(style_ligne).format({c: (lambda v: "" if pd.isna(v) else f"{v:.0f}") for c in cols_score} |
                                                 {"Taux live": lambda v: "" if pd.isna(v) else f"{v * 100:.0f} %",

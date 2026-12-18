@@ -157,18 +157,22 @@ CHAMPS_LIVES = {
 # Niveau de présence live de la semaine (présences / séances passées), mêmes seuils que la méthode :
 LIVE_FORT = "Fort"            # >= 2/3 des lives suivis
 LIVE_MOYEN = "Moyen"          # entre 1/3 et 2/3
-LIVE_FAIBLE = "Faible"        # < 1/3 (souvent 0 présence)
+LIVE_FAIBLE = "Faible"        # au moins 1 live suivi, mais < 1/3
+LIVE_ZERO = "Aucun live suivi"      # au moins 1 séance, 0 présence
 LIVE_AUCUN = "Pas de live"    # 0 séance passée cette semaine : ni présent ni absent
 LIVE_INCONNU = "Live introuvable"   # élève absent du fichier live ou valeurs vides
-NIVEAUX_LIVE = [LIVE_FORT, LIVE_MOYEN, LIVE_FAIBLE, LIVE_AUCUN]
+NIVEAUX_LIVE = [LIVE_FORT, LIVE_MOYEN, LIVE_FAIBLE, LIVE_ZERO, LIVE_AUCUN]
 NIVEAUX_LIVE_TOUS = NIVEAUX_LIVE + [LIVE_INCONNU]
-SEUILS_LIVE_TXT = {LIVE_FORT: ">= 2/3 des lives", LIVE_MOYEN: "1/3 à 2/3", LIVE_FAIBLE: "< 1/3",
+# Élèves qui avaient au moins 1 séance cette semaine (ils entrent dans les taux de présence)
+NIVEAUX_AVEC_LIVE = [LIVE_FORT, LIVE_MOYEN, LIVE_FAIBLE, LIVE_ZERO]
+SEUILS_LIVE_TXT = {LIVE_FORT: ">= 2/3 des lives", LIVE_MOYEN: "1/3 à 2/3", LIVE_FAIBLE: "au moins 1 live, < 1/3",
+                   LIVE_ZERO: "0 live suivi sur ses séances",
                    LIVE_AUCUN: "0 séance cette semaine", LIVE_INCONNU: "pas dans le fichier live"}
 # Couleurs (famille orange = live ; bleu = plateforme)
 COULEUR_PLATEFORME = "#2A78D6"
 COULEUR_LIVE = "#D95926"
 COULEURS_LIVE = {LIVE_FORT: "#9C3A0B", LIVE_MOYEN: "#E07A3F", LIVE_FAIBLE: "#F6C7A6",
-                 LIVE_AUCUN: "#CFCEC8", LIVE_INCONNU: "#A8A7A1"}
+                 LIVE_ZERO: "#6E2A08", LIVE_AUCUN: "#CFCEC8", LIVE_INCONNU: "#A8A7A1"}
 
 # Profil croisé (statut plateforme × présence live) : libellé, priorité, action suggérée.
 # Pour changer un libellé ou une action, modifiez seulement ce tableau.
@@ -176,23 +180,27 @@ PROFILS_CROISES = {
     (ENGAGE, LIVE_FORT): ("Engagé partout", "", "Rien à faire : à féliciter"),
     (ENGAGE, LIVE_MOYEN): ("Engagé, live irrégulier", "", "Rappeler le planning des lives"),
     (ENGAGE, LIVE_FAIBLE): ("Autonome, peu de live", "", "Inviter aux lives (facultatif)"),
+    (ENGAGE, LIVE_ZERO): ("Autonome, jamais en live", "", "Inviter aux lives"),
     (SURVEILLER, LIVE_FORT): ("Live solide, plateforme moyenne", "P3", "Encourager à faire les exercices"),
     (SURVEILLER, LIVE_MOYEN): ("Moyen partout", "P3", "Message d'encouragement"),
-    (SURVEILLER, LIVE_FAIBLE): ("S'éloigne des deux", "P2", "Message de relance (lives + plateforme)"),
+    (SURVEILLER, LIVE_FAIBLE): ("Peu de live", "P3", "Rappeler le planning des lives"),
+    (SURVEILLER, LIVE_ZERO): ("S'éloigne des deux", "P2", "Message de relance (lives + plateforme)"),
     (RISQUE, LIVE_FORT): ("Live oui, plateforme non", "P3", "Le guider vers les exercices de la plateforme"),
     (RISQUE, LIVE_MOYEN): ("Fragile partout", "P2", "Message de relance (planning des lives)"),
-    (RISQUE, LIVE_FAIBLE): ("Décrochage double", "P1", "Appeler l'élève ou les parents cette semaine"),
+    (RISQUE, LIVE_FAIBLE): ("Fragile, vient rarement", "P2", "Message de relance (planning des lives)"),
+    (RISQUE, LIVE_ZERO): ("Décrochage double", "P1", "Appeler l'élève ou les parents cette semaine"),
 }
-# Décrochage double mais l'élève regarde des replays : priorité abaissée (P1 -> P2)
+# Décrochage double (à risque × aucun live suivi) mais l'élève regarde des replays : P1 -> P2
 DOUBLE_AVEC_REPLAY = ("P2", "Regarde des replays : l'inviter à venir en direct")
 PROFIL_SANS_LIVE = ("Pas de live cette semaine", "", "Vérifier le planning de la section")
 PROFIL_LIVE_INCONNU = ("Live introuvable", "", "Vérifier l'élève dans le fichier live")
 PRIORITES_CROISEES = ["P1", "P2", "P3"]
 DEFINITIONS_CROISEES = {
-    "P1": "À risque sur la plateforme ET présent à moins d'1/3 des lives, sans aucun replay (décrochage double).",
-    "P2": "Décrochage double mais regarde des replays ; à risque avec live moyen (1/3 à 2/3) ; "
-          "à surveiller avec live faible (< 1/3).",
-    "P3": "À risque mais présent aux lives (>= 2/3), ou à surveiller avec live moyen ou fort.",
+    "P1": "À risque sur la plateforme ET aucun live suivi (0 présence sur ses séances), sans aucun replay "
+          "(décrochage double).",
+    "P2": "Décrochage double mais regarde des replays ; à risque avec live faible (au moins 1 live, < 1/3) "
+          "ou moyen (1/3 à 2/3) ; à surveiller avec aucun live suivi.",
+    "P3": "À risque mais présent aux lives (>= 2/3), ou à surveiller avec live faible, moyen ou fort.",
 }
 COULEURS_PRIO_CROISEE = {"P1": "#93203f", "P2": "#d6403b", "P3": "#b85c00"}
 FONDS_PRIO_CROISEE = {"P1": "#f2c9c6", "P2": "#fbe0de", "P3": "#fdf1d6"}

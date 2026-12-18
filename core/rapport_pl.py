@@ -27,7 +27,9 @@ def explications() -> list:
         (None, "Statut plateforme", "Colonne « Statut » du fichier engagement de la semaine."),
         (cfg.COULEURS_LIVE[cfg.LIVE_FORT], "Live fort", "Présent à au moins 2/3 des lives de la semaine."),
         (cfg.COULEURS_LIVE[cfg.LIVE_MOYEN], "Live moyen", "Présent entre 1/3 et 2/3 des lives."),
-        (cfg.COULEURS_LIVE[cfg.LIVE_FAIBLE], "Live faible", "Présent à moins d'1/3 des lives (souvent aucun)."),
+        (cfg.COULEURS_LIVE[cfg.LIVE_FAIBLE], "Live faible", "Au moins 1 live suivi, mais moins d'1/3 des lives."),
+        (cfg.COULEURS_LIVE[cfg.LIVE_ZERO], "Aucun live suivi", "Avait au moins 1 séance cette semaine et n'en a suivi "
+                                                              "aucune (0 présence). Compte comme absent."),
         (cfg.COULEURS_LIVE[cfg.LIVE_AUCUN], "Pas de live", "Aucune séance cette semaine pour l'élève : ni présent "
                                                           "ni absent, il n'entre pas dans les taux."),
         (None, "Taux de présence", "Présences / séances passées, pour les élèves qui ont eu au moins un live."),
@@ -44,7 +46,8 @@ def comment_lire_court() -> list:
     lignes = [
         (cfg.COULEURS_LIVE[cfg.LIVE_FORT], "Live fort", "Présent à au moins 2/3 des lives de la semaine."),
         (cfg.COULEURS_LIVE[cfg.LIVE_MOYEN], "Live moyen", "Présent entre 1/3 et 2/3 des lives."),
-        (cfg.COULEURS_LIVE[cfg.LIVE_FAIBLE], "Live faible", "Présent à moins d'1/3 des lives (souvent aucun)."),
+        (cfg.COULEURS_LIVE[cfg.LIVE_FAIBLE], "Live faible", "Au moins 1 live suivi, mais moins d'1/3 des lives."),
+        (cfg.COULEURS_LIVE[cfg.LIVE_ZERO], "Aucun live suivi", "Au moins 1 séance cette semaine, 0 présence."),
         (cfg.COULEURS_LIVE[cfg.LIVE_AUCUN], "Pas de live", "Aucune séance cette semaine : ni présent ni absent."),
         (None, "Live semaine", "Présences / séances de la semaine (même couleur que la présence live)."),
     ]
@@ -164,12 +167,14 @@ def _tableau_case(df: pd.DataFrame, larg):
     fixes = [1.4, 4.2, 2.3, 2.6, 3.8, 1.2, 1.8, 1.4, 2.2]
     largeurs = fixes + [larg / cm - sum(fixes)]
     j_prio, j_live = list(tab.columns).index("Priorité"), list(tab.columns).index("Live semaine")
-    fonds = {}
+    fonds, encres = {}, {}
     for i, (p, lv) in enumerate(zip(tab["Priorité"], tab["Live semaine"])):
         if p in cfg.FONDS_PRIO_CROISEE:
             fonds[(i, j_prio)] = cfg.FONDS_PRIO_CROISEE[p]
         fonds[(i, j_live)] = _couleur_live(lv)
-    return _tableau(tab, largeurs, fonds)
+        if _encre_live(lv):
+            encres[(i, j_live)] = _encre_live(lv)
+    return _tableau(tab, largeurs, fonds, encres=encres)
 
 
 def pdf_case(df: pd.DataFrame, pl, lun, titre: str) -> bytes:
@@ -197,29 +202,32 @@ def _liste_pdf(t: pd.DataFrame, pl, lun, larg):
     })
     fixes = [1.1, 3.6, 4.0, 2.1, 1.2] + [1.6] * len(sem) + [1.7, 3.6]
     largeurs = fixes + [larg / cm - sum(fixes)]
-    fonds = {}
+    fonds, encres = {}, {}
     for i, (p, st) in enumerate(zip(t["Priorité"], t["Statut plateforme"])):
         fonds[(i, 0)] = cfg.FONDS_PRIO_CROISEE.get(p, "#ffffff")
         if st in cfg.COULEUR_STATUT:
             fonds[(i, 3)] = _clair(cfg.COULEUR_STATUT[st])
         for j, s in enumerate(sem):
-            fonds[(i, 5 + j)] = _couleur_live(t.iloc[i][f"Live {s}"])
-    return _tableau(tab, largeurs, fonds, centre_a_partir_de=None)
+            v = t.iloc[i][f"Live {s}"]
+            fonds[(i, 5 + j)] = _couleur_live(v)
+            if _encre_live(v):
+                encres[(i, 5 + j)] = _encre_live(v)
+    return _tableau(tab, largeurs, fonds, encres=encres, centre_a_partir_de=None)
 
 
 def _couleur_live(txt) -> str:
-    """Même code couleur que l'écran : fort (foncé) / moyen / faible (clair) / pas de live (gris)."""
-    if not isinstance(txt, str) or "/" not in txt:
-        return "#F2F2F0"
-    p, s = (int(x) for x in txt.split("/"))
-    if s == 0:
-        return "#F2F2F0"
-    if 3 * p >= 2 * s:
-        return COULEURS_CASE_LIVE[cfg.LIVE_FORT]
-    return COULEURS_CASE_LIVE[cfg.LIVE_FAIBLE if 3 * p < s else cfg.LIVE_MOYEN]
+    """Même code couleur que l'écran : fort (foncé) / moyen / faible (clair) / 0 live (brun) / pas de live (gris)."""
+    niv = P.niveau_txt(txt)
+    return COULEURS_CASE_LIVE[niv] if niv else "#F2F2F0"
 
 
-COULEURS_CASE_LIVE = {cfg.LIVE_FORT: "#F3C9AE", cfg.LIVE_MOYEN: "#F9DDC8", cfg.LIVE_FAIBLE: "#FDF0E7"}
+def _encre_live(txt) -> str | None:
+    """Texte blanc sur les cases « 0/x » (aucun live suivi, fond foncé) ; None sinon."""
+    return "#FFFFFF" if P.niveau_txt(txt) == cfg.LIVE_ZERO else None
+
+
+COULEURS_CASE_LIVE = {cfg.LIVE_FORT: "#F3C9AE", cfg.LIVE_MOYEN: "#F9DDC8", cfg.LIVE_FAIBLE: "#FDF0E7",
+                      cfg.LIVE_ZERO: cfg.COULEURS_LIVE[cfg.LIVE_ZERO]}
 
 
 # --- Excel -------------------------------------------------------------------------------------------
@@ -240,11 +248,11 @@ def _ent(ws, ligne, valeurs, largeurs=None, couleur="1F3A5F"):
     ws.row_dimensions[ligne].height = 30
 
 
-def _cell(ws, i, j, v, fmt=None, fond=None, gras=False):
+def _cell(ws, i, j, v, fmt=None, fond=None, gras=False, encre=None):
     if v is not None and not isinstance(v, str) and pd.isna(v):
         v = None
     c = ws.cell(row=i, column=j, value=v)
-    c.font = Font(name="Arial", size=10, bold=gras)
+    c.font = Font(name="Arial", size=10, bold=gras, color=encre.lstrip("#") if encre else None)
     c.border = _BORD
     if fmt:
         c.number_format = fmt
@@ -268,15 +276,15 @@ def _lignes_case(ws, df: pd.DataFrame, ligne_entete: int):
     _ent(ws, ligne_entete, cols, [LARG_CASE.get(c, 12) for c in cols])
     for i, r in enumerate(df.itertuples(index=False), start=ligne_entete + 1):
         for j, (c, v) in enumerate(zip(cols, r), start=1):
-            fond = None
+            fond, encre = None, None
             if c == "Priorité":
                 fond = cfg.FONDS_PRIO_CROISEE.get(v)
             elif c == "Live semaine":
-                fond = _couleur_live(v)
+                fond, encre = _couleur_live(v), _encre_live(v)
             if c == "Dernière séance" and hasattr(v, "strftime") and not pd.isna(v):
                 v = v.to_pydatetime() if hasattr(v, "to_pydatetime") else v
             _cell(ws, i, j, v, "0" if c in ("Score", "Replays") else ("dd/mm/yyyy" if c == "Dernière séance" else None),
-                  fond, gras=(c == "Priorité"))
+                  fond, gras=(c == "Priorité"), encre=encre)
     fin = ligne_entete + max(len(df), 1)
     ws.auto_filter.ref = f"A{ligne_entete}:{get_column_letter(len(cols))}{fin}"
     ws.freeze_panes = f"A{ligne_entete + 1}"
@@ -329,7 +337,7 @@ def generer_excel(pl, mesure_p: str, mesure_l: str, lun=None) -> bytes:
     _ent(ws, 4, cols, [larg.get(c, 12) for c in cols])
     for i, r in enumerate(t.itertuples(index=False), start=5):
         for j, (c, v) in enumerate(zip(cols, r), start=1):
-            fond = None
+            fond, encre = None, None
             if c == "Priorité":
                 fond = cfg.FONDS_PRIO_CROISEE.get(v)
             elif c == "Statut plateforme" and v in cfg.COULEUR_STATUT:
@@ -337,8 +345,8 @@ def generer_excel(pl, mesure_p: str, mesure_l: str, lun=None) -> bytes:
             elif c == "Présence live" and v in cfg.COULEURS_LIVE:
                 fond = _clair(cfg.COULEURS_LIVE[v], 0.55)
             elif c.startswith("Live ") and c != "Live total":
-                fond = _couleur_live(v)
-            _cell(ws, i, j, v, "0%" if c == "Taux live" else None, fond, gras=(c == "Priorité"))
+                fond, encre = _couleur_live(v), _encre_live(v)
+            _cell(ws, i, j, v, "0%" if c == "Taux live" else None, fond, gras=(c == "Priorité"), encre=encre)
     fin = 4 + max(len(t), 1)
     ws.auto_filter.ref = f"A4:{get_column_letter(len(cols))}{fin}"
     ws.freeze_panes = "C5"
@@ -354,14 +362,14 @@ def generer_excel(pl, mesure_p: str, mesure_l: str, lun=None) -> bytes:
         wm.cell(row=ligne, column=1, value=n or "Tous niveaux").font = Font(name="Arial", bold=True, size=11,
                                                                             color="1F3A5F")
         ligne += 1
-        _ent(wm, ligne, ["Statut"] + [f"Live {c.lower()}" if c in cfg.NIVEAUX_LIVE[:3] else c for c in m.columns]
+        _ent(wm, ligne, ["Statut"] + [P.nom_niveau_live(c) for c in m.columns]
              + ["Total"], [18, 14])
         for k, (st, r) in enumerate(m.reindex(G.STATUTS_HAUT_BAS).iterrows(), start=1):
             _cell(wm, ligne + k, 1, st, fond=_clair(cfg.COULEUR_STATUT[st]), gras=True)
             tot = int(r.sum())
             for j, c in enumerate(m.columns, start=2):
                 part = r[c] / tot if tot else 0
-                fond = G._melange(cfg.COULEURS_LIVE[cfg.LIVE_FORT], 1 - 0.6 * part) if c in cfg.NIVEAUX_LIVE[:3] else None
+                fond = G._melange(cfg.COULEURS_LIVE[cfg.LIVE_FORT], 1 - 0.6 * part) if c in cfg.NIVEAUX_AVEC_LIVE else None
                 cell = _cell(wm, ligne + k, j, int(r[c]), fond=fond)
                 cell.alignment = Alignment(horizontal="center")
             _cell(wm, ligne + k, len(m.columns) + 2, tot, gras=True)
@@ -452,7 +460,8 @@ def pdf_liste(t: pd.DataFrame, pl, lun, titre_filtre: str = "") -> bytes:
     larg = landscape(A4)[0] - 2.4 * cm
     defs = [(cfg.COULEURS_PRIO_CROISEE[p], p, d) for p, d in cfg.DEFINITIONS_CROISEES.items()]
     defs.append((None, "Cases Live", "Présences / séances de chaque semaine : foncé = au moins 2/3, moyen = 1/3 à "
-                                     "2/3, clair = moins d'1/3, gris = pas de live."))
+                                     "2/3, clair = au moins 1 live mais moins d'1/3, brun (texte blanc) = 0 live "
+                                     "suivi, gris = pas de live."))
     E = [Paragraph(f"{TITRE} - liste des élèves", _S["titre"]),
          Paragraph(_t(f"Généré le {datetime.now():%d/%m/%Y %H:%M} · semaine du {pl.libelles[lun]} · {len(t)} élève(s)"
                       + (f" · {titre_filtre}" if titre_filtre else "")), _S["sous"]),
